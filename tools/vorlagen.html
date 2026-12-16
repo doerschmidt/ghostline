@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Vorlagen prüfen</title>
+<style>
+  body { font: 14px system-ui, sans-serif; background: #f4f2ee; margin: 1rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1rem; }
+  figure { margin: 0; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: .5rem; }
+  svg { width: 100%; height: auto; display: block; background: #fff; }
+  path { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  figcaption { font-size: 12px; color: #555; }
+  figcaption b { color: #000; font-size: 14px; }
+  .k { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 2px 0 8px; }
+</style>
+</head>
+<body>
+<p>Entwickler-Prüfseite: jeder Schritt hat eine eigene Farbe.</p>
+<div class="grid" id="g"></div>
+<script type="module">
+  import { BUILTIN } from '../js/templates.js';
+  const C = ['#e11d48', '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#475569'];
+  const only = new URLSearchParams(location.search).get('id');
+  if (only) document.getElementById('g').style.gridTemplateColumns = 'minmax(0, 560px)';
+  for (const t of BUILTIN.filter(t => !only || t.id === only)) {
+    const paths = t.steps.map((s, i) => s.p.map(d => `<path d="${d}" stroke="${C[i % C.length]}"/>`).join('')).join('');
+    const legend = t.steps.map((s, i) => `<span class="k" style="background:${C[i % C.length]}"></span>${s.t}`).join('');
+    document.getElementById('g').insertAdjacentHTML('beforeend',
+      `<figure><svg viewBox="0 0 ${t.w} ${t.h}">${paths}</svg><figcaption><b>${t.name}</b><br>${legend}</figcaption></figure>`);
+  }
+</script>
+</body>
+</html>

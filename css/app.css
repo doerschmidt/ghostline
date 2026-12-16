@@ -1,5 +1,5 @@
 :root {
-  --bg: #f5f4fb; --card: #ffffff; --ink: #25213a; --muted: #7d7891; --line: #e6e3f2;
+  --bg: #f3f3f2; --card: #ffffff; --ink: #24232a; --muted: #7c7b84; --line: #e4e4e2;
   --accent: #5b4bdb; --accent-soft: #e7e3ff;
   --shadow: 0 6px 18px rgba(40, 30, 90, .09);
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
@@ -46,7 +46,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .credit { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 1rem; }
 .credit a { color: inherit; text-decoration: underline; }
 .content > .link { display: block; margin: .8rem auto 0; }
-.card.web .card-art { padding: 6%; background: var(--bg); display: grid; place-items: center; }
+.card.web .card-art { padding: 6%; background: var(--card); display: grid; place-items: center; }
 .card.web img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
 .card.web.loading { opacity: .5; }
 .card.web.failed { outline: 2px solid var(--accent); }
@@ -59,7 +59,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card { position: relative; display: flex; flex-direction: column; background: var(--card); border: 0; padding: 0;
   border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; text-align: left; transition: transform .15s; }
 .card:active { transform: scale(.97); }
-.card-art { aspect-ratio: 1; margin: 8px 8px 0; padding: 14%; border-radius: 18px; background: var(--bg); }
+.card-art { aspect-ratio: 1; margin: 8px 8px 0; padding: 14%; border-radius: 18px; background: var(--card); }
 .card-name { display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .6rem .9rem .8rem; font-weight: 700; }
 .dots { display: inline-flex; gap: 3px; }
 .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
@@ -87,7 +87,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Foto-Ansicht */
 .sheet { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 1rem; background: rgba(37, 33, 58, .55); }
 .sheet-card { width: min(520px, 100%); max-height: 100%; display: grid; gap: .8rem; padding: .8rem; border-radius: 26px; background: var(--card); box-shadow: var(--shadow); }
-.sheet-card img, .sheet-card video { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 18px; background: var(--bg); }
+.sheet-card img, .sheet-card video { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 18px; background: var(--card); }
 .card.photo .card-art { position: relative; }
 .badge { position: absolute; right: .5rem; bottom: .5rem; display: grid; place-items: center; width: 30px; height: 30px;
   border-radius: 50%; background: rgba(37, 33, 58, .7); color: #fff; }
@@ -121,7 +121,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .paper { width: 100%; max-height: 58vh; margin: 0 auto; padding: 4%; background: #fff; border-radius: 20px; box-shadow: var(--shadow); }
 .paper .art { --c: var(--ink); }
 .paper-wrap { position: relative; }
-.busy { position: absolute; inset: 0; border-radius: 20px; background: rgba(245, 244, 251, .6); }
+.busy { position: absolute; inset: 0; border-radius: 20px; background: rgba(243, 243, 242, .6); }
 .busy::after { content: ''; position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px;
   border-radius: 50%; border: 4px solid var(--accent-soft); border-top-color: var(--accent); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

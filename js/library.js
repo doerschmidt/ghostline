@@ -6,7 +6,6 @@ import { photoCard } from './photos.js';
 import { searchImages, downloadImage } from './pixabay.js';
 
 const TABS = [['zuletzt', 'Zuletzt'], ['meine', 'Meine'], ['alle', 'Alle'], ['fotos', 'Fotos']];
-const PASTELS = ['#e4e1ff', '#d9f2ea', '#ffe3ec', '#fff3c4', '#dcefff', '#efe0ff'];
 
 export async function showLibrary(root) {
   const user = await listUser().catch(() => []);
@@ -149,7 +148,7 @@ export async function showLibrary(root) {
 
   function card(t) {
     const el = h('a.card', { href: '#/zeichnen/' + encodeURIComponent(t.id) },
-      h('div.card-art', { style: `--tile:${PASTELS[hash(t.id) % PASTELS.length]}` }, artEl(t, 'card-img')),
+      h('div.card-art', {}, artEl(t, 'card-img')),
       h('span.card-name', {}, t.name));
     if (!t.builtin) {
       el.append(h('button.card-del', {
@@ -190,10 +189,4 @@ export async function showLibrary(root) {
     document.removeEventListener('paste', onPaste);
     urls.forEach(u => URL.revokeObjectURL(u));
   };
-}
-
-function hash(str) {
-  let x = 0;
-  for (const c of str) x = (x * 31 + c.charCodeAt(0)) >>> 0;
-  return x;
 }

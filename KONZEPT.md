@@ -6,7 +6,7 @@ dem Blatt, die Kamera zeigt das Papier, darüber liegt die Vorlage. Gezeichnet w
 | Thema | Entscheidung |
 |---|---|
 | Plattform | Web-App (PWA), installierbar, zuerst Android, später auch iPad, offline nutzbar |
-| Stil | hell und freundlich, Indigo-Violett auf kühlem Hellgrund (kein Orange), Pastellkarten, runde Knöpfe; keine Erklärtexte, nicht kindlich |
+| Stil | hell und freundlich, Indigo-Violett auf kühlem Hellgrund (kein Orange), Kacheln einheitlich hell (keine bunten Pastellfarben mehr), runde Knöpfe; keine Erklärtexte, nicht kindlich |
 | Anzeige | **immer das ganze Bild**, kein Strich-für-Strich (Entscheidung vom 2026-12-16) |
 | Übersicht | Suche oben, Reiter Zuletzt / Meine / Alle (keine Schwierigkeitsstufen) |
 | Suche | eigene Vorlagen nach Name + Pixabay („Aus dem Internet“, SafeSearch, Suchwort + „ausmalbild“; Treffer ohne das Suchwort in den Schlagwörtern werden aussortiert, weil Pixabay unbekannte Wörter ignoriert). Bekannte Figuren (Grinch …) gibt es dort nicht → Knopf „Bei Google suchen“ (SafeSearch), Bild dann an Ghostline teilen |

@@ -1,5 +1,5 @@
 // Offline-Cache. Bei jeder Änderung an den Dateien VERSION hochzählen.
-const VERSION = 'ghostline-v13';
+const VERSION = 'ghostline-v14';
 const SHARE = 'ghostline-geteilt'; // Ablage für Bilder, die aus anderen Apps geteilt wurden
 const FILES = [
   './',

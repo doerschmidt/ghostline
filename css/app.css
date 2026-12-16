@@ -91,10 +91,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card.photo .card-art { position: relative; }
 .badge { position: absolute; right: .5rem; bottom: .5rem; display: grid; place-items: center; width: 30px; height: 30px;
   border-radius: 50%; background: rgba(37, 33, 58, .7); color: #fff; }
-/* Zeitraffer läuft: roter Punkt am Schloss */
-.draw.rec .bar-group .round:last-child { position: relative; }
-.draw.rec .bar-group .round:last-child::after { content: ''; position: absolute; top: 4px; right: 4px; width: 11px; height: 11px;
-  border-radius: 50%; background: #ff3b4d; border: 2px solid #fff; animation: blink 1.6s ease-in-out infinite; }
+/* Zeitraffer: roter Aufnahme-Knopf, Stopp, Zeitanzeige oben in der Mitte */
+.rec-btn .icon path { fill: #ff3b4d; stroke: none; }
+.draw.rec .rec-btn .icon path { fill: none; stroke: currentColor; stroke-width: 3; }
+.stop-btn .icon path { fill: currentColor; }
+.rec-info { position: absolute; z-index: 6; left: 50%; top: calc(var(--safe-t) + 4.4rem); transform: translateX(-50%);
+  display: flex; align-items: center; gap: .45rem; padding: .35rem .8rem; border-radius: 99px; background: rgba(37, 33, 58, .75);
+  color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
+.rec-info[hidden] { display: none; }
+.rec-info::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #ff3b4d; animation: blink 1.6s ease-in-out infinite; }
+.rec-info.paused::before { animation: none; background: #bbb; }
 @keyframes blink { 50% { opacity: .35; } }
 .toast { position: fixed; left: 1rem; right: 1rem; bottom: calc(var(--safe-b) + 1rem); z-index: 30; margin: 0; padding: .8rem 1rem;
   border-radius: 16px; background: var(--ink); color: #fff; font-weight: 600; text-align: center; box-shadow: var(--shadow); }

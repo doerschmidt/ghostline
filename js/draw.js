@@ -1,5 +1,5 @@
 // Zeichenansicht: Kamerabild vom Blatt, die ganze Vorlage darüber.
-import { h, icon, artEl } from './ui.js';
+import { h, icon, artEl, toast } from './ui.js';
 import { getTemplate, prefs, markRecent, savePhoto } from './store.js';
 import { acquireCamera, releaseCamera } from './camera.js';
 import { openPhoto } from './photos.js';
@@ -37,9 +37,12 @@ export async function showDraw(root, id) {
 
   const lockBtn = h('button.round', { 'aria-label': 'Festhalten', onclick: toggleLock }, icon('unlock'));
   const photoBtn = h('button.round', { hidden: true, 'aria-label': 'Foto vom Blatt', onclick: takePhoto }, icon('camera'));
+  const recBtn = h('button.round.rec-btn', { hidden: true, 'aria-label': 'Zeitraffer aufnehmen', onclick: () => setRec(rec === 'on' ? 'paused' : 'on') }, icon('rec'));
+  const stopBtn = h('button.round.stop-btn', { hidden: true, 'aria-label': 'Aufnahme beenden', onclick: () => finishRec(true) }, icon('stop'));
+  const recInfo = h('div.rec-info', { hidden: true });
   const top = h('div.bar.bar-top', {},
     h('a.round', { href: '#/', 'aria-label': 'Zurück' }, icon('back')),
-    h('div.bar-group', {}, photoBtn, lockBtn));
+    h('div.bar-group', {}, recBtn, stopBtn, photoBtn, lockBtn));
 
   const opacityIn = h('input', {
     type: 'range', min: '15', max: '100', value: String(Math.round(st.opacity * 100)), 'aria-label': 'Deutlichkeit',
@@ -50,7 +53,7 @@ export async function showDraw(root, id) {
   const dock = h('div.dock', {}, icon('eye', 22), opacityIn, colorBtn, torchBtn);
 
   root.classList.add('draw');
-  root.append(stage, top, dock);
+  root.append(stage, top, recInfo, dock);
 
   // ---------- Darstellung ----------
   let base = { min: 1, cx: 0, cy: 0 };
@@ -92,9 +95,6 @@ export async function showDraw(root, id) {
     root.classList.toggle('locked', st.locked);
     pointers.clear();
     holdCamera(st.locked); // Belichtung und Schärfe gleich mit festhalten
-    // Zeitraffer läuft, solange festgehalten ist (dann wird gezeichnet)
-    if (st.locked && track && canTimelapse()) recorder.start(); else recorder.stop();
-    root.classList.toggle('rec', recorder.running);
   }
 
   function resetPos() {
@@ -179,6 +179,7 @@ export async function showDraw(root, id) {
       caps = track.getCapabilities?.() || {};
       torchBtn.hidden = !caps.torch;
       photoBtn.hidden = false;
+      recBtn.hidden = !canTimelapse();
       nocam.hidden = true;
       root.classList.remove('no-camera');
     } catch {
@@ -213,14 +214,67 @@ export async function showDraw(root, id) {
     const photo = { id: 'f' + Date.now().toString(36), created: Date.now(), name: t.name, templateId: id, image: blob };
     let saved = true;
     try { await savePhoto(photo); } catch { saved = false; }
-    // Aus den gesammelten Bildern den Zeitraffer bauen und zum Foto legen
-    const pending = recorder.frames.length >= 6
-      ? renderTimelapse([...recorder.frames], blob).then(async v => {
+    openPhoto(photo, { title: saved ? 'Gespeichert in Fotos' : 'Nicht gespeichert (Speicher voll?)' });
+  }
+
+  // ---------- Zeitraffer: Aufnehmen, Pause, Stopp ----------
+  let rec = 'idle', recMs = 0, recSince = 0, tick = 0; // rec: idle | on | paused
+
+  function setRec(state) {
+    if (state === 'on' && rec !== 'on') { recorder.start(); recSince = Date.now(); }
+    if (state !== 'on' && rec === 'on') { recorder.stop(); recMs += Date.now() - recSince; recSince = 0; }
+    rec = state;
+    recBtn.replaceChildren(icon(state === 'on' ? 'pause' : 'rec'));
+    recBtn.setAttribute('aria-label', state === 'on' ? 'Aufnahme anhalten' : state === 'paused' ? 'Aufnahme fortsetzen' : 'Zeitraffer aufnehmen');
+    stopBtn.hidden = recInfo.hidden = state === 'idle';
+    root.classList.toggle('rec', state === 'on');
+    recInfo.classList.toggle('paused', state === 'paused');
+    clearInterval(tick);
+    if (state !== 'idle') { showTime(); tick = setInterval(showTime, 1000); }
+  }
+
+  function showTime() {
+    const s = Math.floor((recMs + (recSince ? Date.now() - recSince : 0)) / 1000);
+    recInfo.textContent = (rec === 'paused' ? 'Pause · ' : '') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  /**
+   * Stopp: Schlussfoto + Video bauen und in „Fotos“ speichern. show = Ergebnis gleich anzeigen;
+   * sonst (Zurück, Seite verlassen) läuft es im Hintergrund weiter und meldet sich mit einer kurzen Nachricht.
+   */
+  async function finishRec(show) {
+    if (rec === 'idle') return;
+    let still = null;
+    if (video.videoWidth) { // sofort, solange die Kamera noch da ist
+      still = document.createElement('canvas');
+      still.width = video.videoWidth;
+      still.height = video.videoHeight;
+      still.getContext('2d').drawImage(video, 0, 0);
+    }
+    const frames = recorder.frames.splice(0);
+    setRec('idle');
+    recMs = 0;
+    if (!still) return;
+    if (show) { root.classList.add('flash'); setTimeout(() => root.classList.remove('flash'), 300); }
+    const blob = await new Promise(r => still.toBlob(r, 'image/jpeg', 0.9));
+    if (!blob) return;
+    const photo = { id: 'f' + Date.now().toString(36), created: Date.now(), name: t.name, templateId: id, image: blob };
+    let saved = true;
+    try { await savePhoto(photo); } catch { saved = false; }
+    const pending = frames.length >= 3
+      ? renderTimelapse(frames, blob).then(async v => {
         if (v && saved) await savePhoto({ ...photo, video: v }).catch(() => {});
         return v;
       }).catch(() => null)
-      : null;
-    openPhoto(photo, { title: saved ? 'Gespeichert in Fotos' : 'Nicht gespeichert (Speicher voll?)', pending });
+      : Promise.resolve(null);
+    if (show) {
+      openPhoto(photo, { title: saved ? 'Gespeichert in Fotos' : 'Nicht gespeichert (Speicher voll?)', pending });
+      return;
+    }
+    toast('Zeitraffer wird gespeichert …', 20000);
+    const v = await pending;
+    if (/^#?\/?$/.test(location.hash)) window.dispatchEvent(new HashChangeEvent('hashchange')); // Übersicht zeigt „Fotos“
+    toast(v && saved ? 'Zeitraffer gespeichert, unter „Fotos“.' : 'Foto gespeichert, unter „Fotos“.');
   }
 
   // Damit das Bild nicht pumpt, wenn die Hand ins Bild kommt. Geht nicht mit jeder Kamera.
@@ -265,6 +319,7 @@ export async function showDraw(root, id) {
 
   return () => {
     closed = true;
+    finishRec(false); // Zurück während der Aufnahme = Stopp, nichts geht verloren
     recorder.stop();
     if (torchOn) track?.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
     if (st.locked) holdCamera(false);

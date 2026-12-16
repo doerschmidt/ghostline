@@ -60,6 +60,13 @@ async function takeShared() {
   handoff.message = 'Das hat nicht geklappt. Teile das Bild selbst (lange draufdrücken), nicht den Link.';
 }
 
+// Ältere Ghostline noch woanders offen → Hinweis, eingebaute Vorlagen gehen trotzdem
+const blockedNote = document.createElement('p');
+blockedNote.className = 'blocked-note';
+blockedNote.textContent = 'Ghostline ist noch in einem anderen Fenster offen. Bitte dort schließen, dann sind deine Bilder wieder da.';
+window.addEventListener('gl-db-blocked', () => document.body.append(blockedNote));
+window.addEventListener('gl-db-ready', () => { blockedNote.remove(); route(); });
+
 window.addEventListener('hashchange', route);
 route();
 

@@ -140,3 +140,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .oops { text-align: center; color: var(--accent); font-weight: 700; }
 
 .btn.google { display: flex; width: fit-content; margin: .4rem auto 1.5rem; text-decoration: none; }
+.blocked-note { position: fixed; left: 1rem; right: 1rem; bottom: calc(var(--safe-b) + 1rem); z-index: 30; margin: 0; padding: .8rem 1rem; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 600; text-align: center; box-shadow: var(--shadow); }

@@ -3,8 +3,15 @@ import { BUILTIN } from './templates.js';
 
 const DB = 'ghostline', VORLAGEN = 'vorlagen', FOTOS = 'fotos';
 let dbPromise;
+let blocked = false;
 
+/**
+ * Öffnet die Datenbank. Läuft woanders (anderer Tab, App im Hintergrund) noch eine ältere Version, blockiert sie
+ * das Update: dann nicht ewig warten, sondern Fehler melden ('gl-db-blocked') und weitermachen, sobald der Weg frei
+ * ist ('gl-db-ready').
+ */
 function db() {
+  if (blocked) return Promise.reject(new Error('blocked'));
   return (dbPromise ??= new Promise((resolve, reject) => {
     const req = indexedDB.open(DB, 2);
     req.onupgradeneeded = () => {
@@ -12,8 +19,24 @@ function db() {
       if (!d.objectStoreNames.contains(VORLAGEN)) d.createObjectStore(VORLAGEN, { keyPath: 'id' });
       if (!d.objectStoreNames.contains(FOTOS)) d.createObjectStore(FOTOS, { keyPath: 'id' });
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onblocked = () => {
+      blocked = true;
+      dbPromise = null;
+      window.dispatchEvent(new Event('gl-db-blocked'));
+      reject(new Error('blocked'));
+    };
+    req.onsuccess = () => {
+      const d = req.result;
+      // Eine neuere Version will ran: Platz machen statt sie zu blockieren
+      d.onversionchange = () => { d.close(); dbPromise = null; };
+      if (blocked) {
+        blocked = false;
+        dbPromise = Promise.resolve(d);
+        window.dispatchEvent(new Event('gl-db-ready'));
+      }
+      resolve(d);
+    };
+    req.onerror = () => { dbPromise = null; reject(req.error); };
   }));
 }
 

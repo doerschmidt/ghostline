@@ -80,6 +80,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .overlay { position: absolute; left: 50%; top: 50%; transform-origin: center; pointer-events: none; }
 .bar { position: absolute; left: 0; right: 0; display: flex; justify-content: space-between; padding: .8rem; pointer-events: none; }
 .bar > * { pointer-events: auto; }
+.bar-group { display: flex; gap: .6rem; }
+.draw::after { content: ''; position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.draw.flash::after { opacity: .8; transition: none; }
+
+/* Foto-Ansicht */
+.sheet { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 1rem; background: rgba(37, 33, 58, .55); }
+.sheet-card { width: min(520px, 100%); max-height: 100%; display: grid; gap: .8rem; padding: .8rem; border-radius: 26px; background: var(--card); box-shadow: var(--shadow); }
+.sheet-card img { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 18px; background: var(--bg); }
+.sheet-title { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; padding: 0 .4rem; }
+.sheet-title span { color: var(--muted); font-size: .9rem; }
+.sheet-actions { display: flex; align-items: center; gap: .5rem; }
+.sheet-actions .btn { flex: 1; }
+.sheet-actions .round.flat { color: var(--muted); }
+.card.photo .card-art { padding: 0; overflow: hidden; }
+.card.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card-name small { display: block; color: var(--muted); font-weight: 600; font-size: .8rem; }
 .bar-top { top: 0; padding-top: calc(var(--safe-t) + .8rem); }
 .dock { position: absolute; left: 50%; bottom: calc(var(--safe-b) + 1rem); transform: translateX(-50%);
   display: flex; align-items: center; gap: .7rem; width: min(420px, calc(100% - 2rem));

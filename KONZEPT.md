@@ -12,6 +12,8 @@ dem Blatt, die Kamera zeigt das Papier, darüber liegt die Vorlage. Gezeichnet w
 | Suche | eigene Vorlagen nach Name + Pixabay („Aus dem Internet“, SafeSearch, Suchwort + „ausmalbild“) |
 | Eigene Bilder | Zuschneiden, „Hintergrund weg“ (vom Rand erreichbare ähnliche Farben), dann **Original** (1:1, Weiß durchsichtig) oder **Linien** (automatische Umwandlung, Regler wenig/viel). Fotos starten mit Linien, Ausmalbilder mit Original |
 | Zeichnen | verschieben/zoomen/drehen mit Fingern, Doppeltipp zentriert, Schloss hält Vorlage und Belichtung/Schärfe fest; Deutlichkeit, Farbe, Licht |
+| Foto am Ende | Kamera-Knopf oben in der Zeichenansicht: Foto vom Blatt ohne Vorlage, Reiter „Fotos“ (nur sichtbar, wenn es welche gibt), Teilen übers Handy-Menü oder Herunterladen |
+| Teilen aus anderen Apps | Web Share Target (nur bei installierter App): Bild landet über `sw.js` (POST `./teilen`, Cache `ghostline-geteilt`) in „Neues Bild“; nur ein Link → Hinweis, das Bild selbst zu teilen |
 | Kamera | bleibt beim Wechsel zwischen Vorlagen an (2 min Nachlauf, im Hintergrund 1 min), damit nicht ständig neu gefragt wird |
 | Speicher | nur auf dem Gerät (IndexedDB), Teilen per Export/Import-Datei |
 | Hosting | GitHub Pages, öffentliches Repo `doerschmidt/ghostline`, Push = live |
@@ -19,11 +21,13 @@ dem Blatt, die Kamera zeigt das Papier, darüber liegt die Vorlage. Gezeichnet w
 ## Stufen
 
 1. **Spielbar** (fertig)
-2. **Suchen & festhalten:** Pixabay-Suche, Zuschneiden, Hintergrund weg, Zuletzt (fertig); offen: Teilen aus Chrome, Foto am Ende, Zeitraffer, „Meine Bilder“
+2. **Suchen & festhalten:** Pixabay-Suche, Zuschneiden, Hintergrund weg, Zuletzt, Foto am Ende mit Reiter „Fotos“, Teilen aus anderen Apps (fertig); offen: Zeitraffer
 3. **Vollständig:** Export/Import von Vorlagen, mehr und detailreichere eigene Vorlagen, Feinschliff
 
 ## Stand (2026-12-16)
 
 Live unter <https://doerschmidt.github.io/ghostline/>. Im Browser getestet: Suche (Pixabay liefert Treffer und
-Bilder lassen sich übernehmen), Original/Linien, Zuschneiden, Hintergrund weg, Zuletzt. Noch nicht am echten
-Handy getestet: Kamera, ob die Kamera-Abfrage seltener kommt, Play/Pause weg, Licht, Zwei-Finger-Gesten, offline.
+Bilder lassen sich übernehmen), Original/Linien, Zuschneiden, Hintergrund weg, Zuletzt, Reiter Fotos (Ansicht,
+Löschen), Empfang geteilter Bilder (nachgestellt). Noch nicht am echten Handy getestet: Kamera, Foto-Knopf,
+Teilen-Menü, ob „Ghostline“ im Teilen-Menü erscheint, ob die Kamera-Abfrage seltener kommt, Play/Pause weg, Licht,
+Gesten, offline.

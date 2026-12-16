@@ -1,20 +1,24 @@
 // Startseite: Suche, zuletzt benutzte, eigene und alle Vorlagen.
 import { h, icon, artEl, forgetArt } from './ui.js';
 import { BUILTIN } from './templates.js';
-import { listUser, deleteUser, prefs, handoff, forgetRecent } from './store.js';
+import { listUser, deleteUser, listPhotos, prefs, handoff, forgetRecent } from './store.js';
+import { photoCard } from './photos.js';
 import { searchImages, downloadImage } from './pixabay.js';
 
-const TABS = [['zuletzt', 'Zuletzt'], ['meine', 'Meine'], ['alle', 'Alle']];
+const TABS = [['zuletzt', 'Zuletzt'], ['meine', 'Meine'], ['alle', 'Alle'], ['fotos', 'Fotos']];
 const PASTELS = ['#e4e1ff', '#d9f2ea', '#ffe3ec', '#fff3c4', '#dcefff', '#efe0ff'];
 
 export async function showLibrary(root) {
   const user = await listUser().catch(() => []);
+  const photos = await listPhotos().catch(() => []);
+  const urls = [];
   const all = [...user, ...BUILTIN];
   const byId = new Map(all.map(t => [t.id, t]));
   const recent = () => prefs.get('recent', []).map(id => byId.get(id)).filter(Boolean);
 
   let tab = prefs.get('tab', null);
-  if (!TABS.some(([k]) => k === tab)) tab = recent().length ? 'zuletzt' : 'alle';
+  const tabs = () => TABS.filter(([k]) => k !== 'fotos' || photos.length);
+  if (!tabs().some(([k]) => k === tab)) tab = recent().length ? 'zuletzt' : 'alle';
   let query = '';
   let searchToken = 0, searchTimer = 0, page = 1;
 
@@ -42,11 +46,17 @@ export async function showLibrary(root) {
     const q = query.trim().toLowerCase();
     chips.hidden = !!q;
     if (q) return renderSearch(q);
-    chips.replaceChildren(...TABS.map(([key, label]) =>
+    if (!tabs().some(([k]) => k === tab)) tab = 'alle';
+    chips.replaceChildren(...tabs().map(([key, label]) =>
       h('button.chip', {
         role: 'tab', 'aria-selected': String(key === tab),
         onclick: () => { tab = key; prefs.set('tab', key); render(); },
       }, label)));
+    if (tab === 'fotos') {
+      urls.splice(0).forEach(u => URL.revokeObjectURL(u));
+      content.replaceChildren(h('div.grid', {}, ...photos.map(p => photoCard(p, urls, () => { photos.splice(photos.indexOf(p), 1); render(); }))));
+      return;
+    }
     const list = tab === 'zuletzt' ? recent() : tab === 'meine' ? user : all;
     const grid = h('div.grid', {}, ...list.map(card));
     if (tab === 'meine') grid.append(addCard());
@@ -60,7 +70,7 @@ export async function showLibrary(root) {
     const more = h('button.link', { hidden: true, onclick: () => loadWeb(q, ++page, web, more) }, 'Mehr anzeigen');
     page = 1;
     content.replaceChildren(
-      mine.length ? h('div.grid', {}, ...mine.map(card)) : null,
+      ...(mine.length ? [h('div.grid', {}, ...mine.map(card))] : []), // replaceChildren würde null als Text schreiben
       h('h2.section', {}, 'Aus dem Internet'),
       web, more,
       h('p.credit', {}, 'Bilder von ', h('a', { href: 'https://pixabay.com/', target: '_blank', rel: 'noopener' }, 'Pixabay')));
@@ -139,6 +149,7 @@ export async function showLibrary(root) {
     h('label.search', {}, icon('search', 20), searchIn),
     chips, content, fileIn);
   render();
+  return () => urls.forEach(u => URL.revokeObjectURL(u));
 }
 
 function hash(str) {

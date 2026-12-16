@@ -1,7 +1,8 @@
 // Zeichenansicht: Kamerabild vom Blatt, die ganze Vorlage darüber.
 import { h, icon, artEl } from './ui.js';
-import { getTemplate, prefs, markRecent } from './store.js';
+import { getTemplate, prefs, markRecent, savePhoto } from './store.js';
 import { acquireCamera, releaseCamera } from './camera.js';
+import { openPhoto } from './photos.js';
 
 const COLORS = ['#ff3d7f', '#2a6dff', '#13a874', '#1d1b22'];
 
@@ -34,9 +35,10 @@ export async function showDraw(root, id) {
   const stage = h('div.stage', {}, video, nocam, overlay);
 
   const lockBtn = h('button.round', { 'aria-label': 'Festhalten', onclick: toggleLock }, icon('unlock'));
+  const photoBtn = h('button.round', { hidden: true, 'aria-label': 'Foto vom Blatt', onclick: takePhoto }, icon('camera'));
   const top = h('div.bar.bar-top', {},
     h('a.round', { href: '#/', 'aria-label': 'Zurück' }, icon('back')),
-    lockBtn);
+    h('div.bar-group', {}, photoBtn, lockBtn));
 
   const opacityIn = h('input', {
     type: 'range', min: '15', max: '100', value: String(Math.round(st.opacity * 100)), 'aria-label': 'Deutlichkeit',
@@ -165,6 +167,7 @@ export async function showDraw(root, id) {
       track = ms.getVideoTracks()[0];
       caps = track.getCapabilities?.() || {};
       torchBtn.hidden = !caps.torch;
+      photoBtn.hidden = false;
       nocam.hidden = true;
       root.classList.remove('no-camera');
     } catch {
@@ -183,6 +186,23 @@ export async function showDraw(root, id) {
       torchOn = !torchOn;
       torchBtn.classList.toggle('on', torchOn);
     } catch { /* Licht nicht schaltbar */ }
+  }
+
+  // Foto vom Blatt, ohne die Vorlage darüber; landet im Reiter „Fotos“
+  async function takePhoto() {
+    if (!video.videoWidth) return;
+    const c = document.createElement('canvas');
+    c.width = video.videoWidth;
+    c.height = video.videoHeight;
+    c.getContext('2d').drawImage(video, 0, 0);
+    root.classList.add('flash');
+    setTimeout(() => root.classList.remove('flash'), 300);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+    if (!blob) return;
+    const photo = { id: 'f' + Date.now().toString(36), created: Date.now(), name: t.name, templateId: id, image: blob };
+    let saved = true;
+    try { await savePhoto(photo); } catch { saved = false; }
+    openPhoto(photo, { title: saved ? 'Gespeichert in Fotos' : 'Nicht gespeichert (Speicher voll?)' });
   }
 
   // Damit das Bild nicht pumpt, wenn die Hand ins Bild kommt. Geht nicht mit jeder Kamera.

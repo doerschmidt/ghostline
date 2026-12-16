@@ -2,9 +2,11 @@
 //   #/                 Bibliothek
 //   #/zeichnen/<id>    Zeichenansicht
 //   #/import           Bild importieren
+//   #/geteilt          aus einer anderen App geteiltes Bild übernehmen (siehe sw.js)
 import { showLibrary } from './library.js';
 import { showDraw } from './draw.js';
 import { showImport } from './import.js';
+import { handoff } from './store.js';
 
 const app = document.getElementById('app');
 let cleanup = null;
@@ -20,6 +22,11 @@ async function route() {
   let c;
   try {
     if (view === 'zeichnen' && arg) c = await showDraw(fresh, decodeURIComponent(arg));
+    else if (view === 'geteilt') {
+      history.replaceState(null, '', '#/import');
+      await takeShared();
+      c = await showImport(fresh);
+    }
     else if (view === 'import') c = await showImport(fresh);
     else c = await showLibrary(fresh);
   } catch (e) {
@@ -28,6 +35,29 @@ async function route() {
   }
   if (my !== token) { c?.(); return; } // inzwischen weiternavigiert
   cleanup = c || null;
+}
+
+/** Holt das vom Service Worker abgelegte geteilte Bild (oder den geteilten Link) für den Import. */
+async function takeShared() {
+  if (!('caches' in window)) return;
+  const cache = await caches.open('ghostline-geteilt');
+  const res = await cache.match('geteilt');
+  if (!res) return;
+  await cache.delete('geteilt');
+  const type = res.headers.get('content-type') || '';
+  if (type.startsWith('image/')) {
+    const blob = await res.blob();
+    handoff.file = new File([blob], decodeURIComponent(res.headers.get('x-name') || ''), { type });
+    return;
+  }
+  // Nur ein Link geteilt: klappt, wenn er direkt auf ein Bild zeigt und der Server es erlaubt
+  const link = (await res.text()).match(/https?:\/\/\S+/)?.[0];
+  try {
+    const r = link && await fetch(link);
+    const blob = r?.ok && await r.blob();
+    if (blob?.type.startsWith('image/')) { handoff.file = new File([blob], '', { type: blob.type }); return; }
+  } catch { /* gesperrt oder kein Bild */ }
+  handoff.message = 'Das hat nicht geklappt. Teile das Bild selbst (lange draufdrücken), nicht den Link.';
 }
 
 window.addEventListener('hashchange', route);

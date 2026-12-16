@@ -298,7 +298,10 @@ export async function showImport(root) {
     const { file, name } = handoff;
     handoff.file = null; handoff.name = '';
     load(file, name);
+  } else if (handoff.message) {
+    say(handoff.message);
   }
+  handoff.message = '';
 
   return () => {
     clearTimeout(timer);

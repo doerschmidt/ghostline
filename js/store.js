@@ -19,13 +19,18 @@ function db() {
       if (!d.objectStoreNames.contains(VORLAGEN)) d.createObjectStore(VORLAGEN, { keyPath: 'id' });
       if (!d.objectStoreNames.contains(FOTOS)) d.createObjectStore(FOTOS, { keyPath: 'id' });
     };
-    req.onblocked = () => {
+    const giveUp = () => {
+      if (blocked) return;
       blocked = true;
       dbPromise = null;
       window.dispatchEvent(new Event('gl-db-blocked'));
       reject(new Error('blocked'));
     };
+    req.onblocked = giveUp;
+    // Steht die Anfrage hinter einer anderen in der Schlange, kommt nicht einmal „blocked“: dann nach Zeit aufgeben
+    const timer = setTimeout(giveUp, 2500);
     req.onsuccess = () => {
+      clearTimeout(timer);
       const d = req.result;
       // Eine neuere Version will ran: Platz machen statt sie zu blockieren
       d.onversionchange = () => { d.close(); dbPromise = null; };
@@ -36,7 +41,7 @@ function db() {
       }
       resolve(d);
     };
-    req.onerror = () => { dbPromise = null; reject(req.error); };
+    req.onerror = () => { clearTimeout(timer); dbPromise = null; reject(req.error); };
   }));
 }
 

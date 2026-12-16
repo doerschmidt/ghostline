@@ -35,6 +35,9 @@ export async function getTemplate(id) {
   return BUILTIN.find(t => t.id === id) || run('readonly', st => st.get(id));
 }
 
+/** Übergabe einer gerade gewählten Bilddatei von der Übersicht an den Import. */
+export const handoff = { file: null };
+
 export const prefs = {
   get(key, fallback) {
     try { const v = localStorage.getItem('gl:' + key); return v == null ? fallback : JSON.parse(v); }

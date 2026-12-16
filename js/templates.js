@@ -1,5 +1,5 @@
-// Mitgelieferte Vorlagen. Jeder Schritt hat einen Titel (t) und Pfade (p);
-// jeder Pfad ist ein Strich, so wie er auf dem Papier gezogen wird.
+// Mitgelieferte Vorlagen als Vektorpfade. Die App zeigt immer das ganze Bild; die Gruppierung
+// in benannte Teile (t = Titel, p = Pfade) hilft nur beim Zeichnen und Prüfen der Vorlagen.
 // Schwierigkeit: 1 leicht, 2 mittel, 3 schwer.
 
 const T = (id, name, category, difficulty, w, h, steps) =>
@@ -121,6 +121,3 @@ export const BUILTIN = [
       'M112 142L136 90L148 130L178 80L190 126L214 74L226 126L254 84L262 134L286 102L290 148'],
   ]),
 ];
-
-export const CATEGORIES = ['Tiere', 'Fantasy', 'Figuren', 'Fahrzeuge', 'Weltraum', 'Mode', 'Schrift'];
-export const LEVELS = { 1: 'leicht', 2: 'mittel', 3: 'schwer' };

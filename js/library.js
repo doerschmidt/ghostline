@@ -1,19 +1,21 @@
-// Startseite: alle Vorlagen, Filter, Import und kurze Anleitung.
-import { h, icon, thumbnail } from './ui.js';
-import { BUILTIN, LEVELS } from './templates.js';
-import { listUser, deleteUser, prefs } from './store.js';
+// Startseite: alle Vorlagen und eigene Bilder.
+import { h, icon, artEl, forgetArt } from './ui.js';
+import { BUILTIN } from './templates.js';
+import { listUser, deleteUser, prefs, handoff } from './store.js';
 
-const FILTERS = [
-  ['alle', 'Alle'],
-  ['1', 'Leicht'],
-  ['2', 'Mittel'],
-  ['3', 'Schwer'],
-  ['meine', 'Meine'],
-];
+const FILTERS = [['alle', 'Alle'], ['1', 'Leicht'], ['2', 'Mittel'], ['3', 'Schwer'], ['meine', 'Meine']];
+const PASTELS = ['#ffe1d3', '#d9f2ea', '#e4e1ff', '#fff0bf', '#ffd9e6', '#d8ecff'];
 
 export async function showLibrary(root) {
   const user = await listUser().catch(() => []);
   let filter = prefs.get('filter', 'alle');
+  if (!FILTERS.some(([k]) => k === filter)) filter = 'alle';
+
+  // Bild direkt auswählen, ohne Umweg über eine leere Seite
+  const fileIn = h('input', {
+    type: 'file', accept: 'image/*', hidden: true,
+    onchange: e => { handoff.file = e.target.files[0] || null; if (handoff.file) location.hash = '#/import'; },
+  });
 
   const grid = h('div.grid');
   const chips = h('div.chips', { role: 'tablist' });
@@ -26,37 +28,32 @@ export async function showLibrary(root) {
       }, label)));
 
     const list = filter === 'meine' ? user
-      : filter === 'alle' ? [...BUILTIN, ...user]
-      : [...BUILTIN, ...user].filter(t => String(t.difficulty) === filter);
+      : filter === 'alle' ? [...user, ...BUILTIN]
+      : BUILTIN.filter(t => String(t.difficulty) === filter);
 
     grid.replaceChildren(...list.map(card));
     if (filter === 'meine' && !user.length) {
-      grid.append(h('div.empty',
-        {}, h('p', {}, 'Noch keine eigenen Vorlagen.'),
-        h('a.btn', { href: '#/import' }, icon('image', 20), 'Bild importieren')));
+      grid.append(h('button.card.add', { onclick: () => fileIn.click() },
+        h('div.card-art', {}, icon('plus', 40)), h('span.card-name', {}, 'Bild hinzufügen')));
     }
   }
 
   function card(t) {
-    const progress = prefs.get('prog:' + t.id, null);
+    const art = h('div.card-art', { style: `--tile:${PASTELS[hash(t.id) % PASTELS.length]}` }, artEl(t, 'card-img'));
     const el = h('a.card', { href: '#/zeichnen/' + encodeURIComponent(t.id) },
-      h('div.card-art', {}, thumbnail(t)),
-      h('div.card-meta', {},
-        h('span.card-name', {}, t.name),
-        h('span.card-sub', {},
-          h('span.level', { 'data-level': t.difficulty, title: LEVELS[t.difficulty] }),
-          `${t.category} · ${t.steps.length} Schritte`)),
-      progress && progress.step > 0 && progress.step < t.steps.length
-        ? h('span.badge', {}, `bei ${progress.step + 1}/${t.steps.length}`) : null,
-    );
+      art,
+      h('span.card-name', {}, t.name,
+        t.difficulty ? h('span.dots', { 'aria-label': ['', 'leicht', 'mittel', 'schwer'][t.difficulty] },
+          ...[1, 2, 3].map(n => h('i', { class: n <= t.difficulty ? 'on' : '' }))) : null));
     if (!t.builtin) {
       el.append(h('button.card-del', {
         'aria-label': `${t.name} löschen`,
         onclick: async e => {
           e.preventDefault();
-          if (!confirm(`„${t.name}“ wirklich löschen?`)) return;
+          if (!confirm(`„${t.name}“ löschen?`)) return;
           await deleteUser(t.id);
-          prefs.remove('prog:' + t.id); prefs.remove('pos:' + t.id);
+          forgetArt(t.id);
+          prefs.remove('pos:' + t.id);
           user.splice(user.indexOf(t), 1);
           render();
         },
@@ -65,29 +62,17 @@ export async function showLibrary(root) {
     return el;
   }
 
-  const intro = prefs.get('introSeen', false) ? null : h('section.intro', {},
-    h('h2', {}, 'So geht’s'),
-    h('ol', {},
-      h('li', {}, 'Handy mit der Kamera nach unten auf ein Glas legen, Blatt darunter.'),
-      h('li', {}, 'Vorlage wählen, mit zwei Fingern aufs Blatt schieben, dann ', icon('lock', 16), ' antippen.'),
-      h('li', {}, 'Schritt für Schritt nachzeichnen. ', icon('next', 16), ' zeigt die nächsten Linien.')),
-    h('button.btn.ghost', { onclick: e => { prefs.set('introSeen', true); e.target.closest('.intro').remove(); } },
-      icon('check', 18), 'Verstanden'));
-
-  root.classList.add('library');
+  root.classList.add('page', 'library');
   root.append(
     h('header.top', {},
-      h('div.brand', {}, logo(), h('span', {}, 'Ghostline')),
-      h('a.btn', { href: '#/import' }, icon('plus', 20), 'Bild')),
-    intro,
-    chips,
-    grid,
-    h('footer.foot', {}, 'Ohne Werbung. Ohne Abo. Alles bleibt auf diesem Gerät.'),
-  );
+      h('div.brand', {}, h('img.logo', { src: 'icons/icon.svg', alt: '', width: 36, height: 36 }), 'Ghostline'),
+      h('button.round.accent', { 'aria-label': 'Eigenes Bild hinzufügen', onclick: () => fileIn.click() }, icon('plus'))),
+    chips, grid, fileIn);
   render();
 }
 
-function logo() {
-  const img = h('img.logo', { src: 'icons/icon.svg', alt: '', width: 32, height: 32 });
-  return img;
+function hash(str) {
+  let x = 0;
+  for (const c of str) x = (x * 31 + c.charCodeAt(0)) >>> 0;
+  return x;
 }

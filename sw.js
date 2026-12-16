@@ -1,5 +1,5 @@
 // Offline-Cache. Bei jeder Änderung an den Dateien VERSION hochzählen.
-const VERSION = 'ghostline-v1';
+const VERSION = 'ghostline-v2';
 const FILES = [
   './',
   'index.html',
@@ -12,8 +12,6 @@ const FILES = [
   'js/library.js',
   'js/draw.js',
   'js/import.js',
-  'js/vectorize.js',
-  'js/vectorize-worker.js',
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',

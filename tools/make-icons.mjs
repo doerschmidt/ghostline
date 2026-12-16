@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const BG = [14, 17, 22], GHOST = [94, 234, 212], INK = [255, 255, 255];
+const BG = [255, 107, 74], GHOST = [255, 255, 255], INK = [42, 34, 48];
 const P = [[104, 372], [180, 120], [320, 420], [408, 150]]; // kubische Kurve im 512er-Raster
 const WIDTH = 36, DONE = 0.6;
 
@@ -75,10 +75,10 @@ for (const [name, size, maskable] of [['icon-192.png', 192, false], ['icon-512.p
 const d = `M${P[0]}C${P[1]} ${P[2]} ${P[3]}`;
 const tip = inkPts[inkPts.length - 1].map(v => v.toFixed(1));
 writeFileSync(new URL('icon.svg', dir), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="112" fill="#0e1116"/>
-<path d="${d}" fill="none" stroke="#5eead4" stroke-opacity=".5" stroke-width="${WIDTH}" stroke-linecap="round"/>
-<path d="${d}" fill="none" stroke="#fff" stroke-width="${WIDTH}" stroke-linecap="round" pathLength="1" stroke-dasharray="${DONE} 1"/>
-<circle cx="${tip[0]}" cy="${tip[1]}" r="26" fill="#fff"/>
+<rect width="512" height="512" rx="112" fill="rgb(${BG})"/>
+<path d="${d}" fill="none" stroke="rgb(${GHOST})" stroke-opacity=".5" stroke-width="${WIDTH}" stroke-linecap="round"/>
+<path d="${d}" fill="none" stroke="rgb(${INK})" stroke-width="${WIDTH}" stroke-linecap="round" pathLength="1" stroke-dasharray="${DONE} 1"/>
+<circle cx="${tip[0]}" cy="${tip[1]}" r="26" fill="rgb(${INK})"/>
 </svg>
 `);
 console.log('Symbole geschrieben.');

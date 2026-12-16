@@ -1,160 +1,110 @@
-// Bild importieren: Bild wählen, automatisch in Linien umwandeln, Details einstellen, speichern.
-import { h, s, icon, toast } from './ui.js';
-import { saveUser } from './store.js';
-import { detectMode } from './vectorize.js';
-import { LEVELS } from './templates.js';
+// Eigenes Bild hinzufügen: Weiß wird durchsichtig, die Linien bleiben, so wie sie sind.
+import { h, icon, artEl, forgetArt } from './ui.js';
+import { saveUser, handoff } from './store.js';
 
-const MAX_SIDE = 640; // größere Bilder bringen kaum mehr Linien, kosten aber Rechenzeit
+const MAX_SIDE = 1800; // genug für feine Ausmalbilder, ohne den Speicher zu sprengen
 
-const difficultyOf = n => (n < 30 ? 1 : n < 90 ? 2 : 3);
+/** Graustufen → Deckkraft: dunkle Linien deckend, helles Papier durchsichtig. Ränder werden abgeschnitten. */
+async function prepare(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+  const w = Math.max(1, Math.round(bmp.width * k)), hh = Math.max(1, Math.round(bmp.height * k));
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = hh;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, w, hh);
+  ctx.drawImage(bmp, 0, 0, w, hh);
+  bmp.close?.();
 
-function cleanName(file) {
-  const base = (file || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
-  return !base || /^(img|image|dsc|pxl|screenshot|bild)\b/i.test(base) || /^\d+$/.test(base) ? '' : base.slice(0, 40);
+  const img = ctx.getImageData(0, 0, w, hh), d = img.data;
+  let x0 = w, y0 = hh, x1 = -1, y1 = -1;
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    const a = Math.round(Math.min(1, Math.max(0, (232 - lum) / 172)) * 255);
+    d[i] = d[i + 1] = d[i + 2] = 0;
+    d[i + 3] = a;
+    if (a > 40) {
+      const x = p % w, y = (p / w) | 0;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+  }
+  if (x1 < 0) return null; // nur leeres Papier
+  ctx.putImageData(img, 0, 0);
+
+  const pad = Math.round(Math.max(w, hh) * 0.02);
+  x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad);
+  x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(hh - 1, y1 + pad);
+  const cw = x1 - x0 + 1, ch = y1 - y0 + 1;
+  const out = document.createElement('canvas');
+  out.width = cw; out.height = ch;
+  out.getContext('2d').drawImage(canvas, x0, y0, cw, ch, 0, 0, cw, ch);
+  const blob = await new Promise(r => out.toBlob(r, 'image/png'));
+  return { blob, w: cw, h: ch };
+}
+
+function nameFrom(file) {
+  const base = (file?.name || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+  return !base || /^(img|image|dsc|pxl|screenshot|bild|download)\b/i.test(base) || /^\d+$/.test(base) ? '' : base.slice(0, 40);
 }
 
 export async function showImport(root) {
-  const worker = new Worker(new URL('./vectorize-worker.js', import.meta.url), { type: 'module' });
-  let job = 0, result = null, imgUrl = null, mode = 'zeichnung', detail = 50, timer = 0;
+  let current = null; // { blob, w, h, tempId }
 
   const fileIn = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: e => load(e.target.files[0]) });
-  const pick = h('section.pick', {},
-    h('button.btn.big', { onclick: () => fileIn.click() }, icon('image', 22), 'Bild auswählen'),
-    h('p.hint', {}, 'Am besten klappen Ausmalbilder, Comics und Strichzeichnungen. Fotos gehen auch, werden aber unruhiger.'));
+  const choose = () => fileIn.click();
 
-  const origImg = h('img.orig', { alt: '' });
-  const art = s('svg', { class: 'preview-art' });
-  const busy = h('div.busy', { hidden: true }, 'Rechne …');
-  const stage = h('div.preview', {}, origImg, art, busy);
-  const info = h('p.info');
-  const modeSeg = h('div.seg', {},
-    h('button', { 'data-k': 'zeichnung', onclick: () => setMode('zeichnung') }, 'Zeichnung'),
-    h('button', { 'data-k': 'foto', onclick: () => setMode('foto') }, 'Foto'));
-  const detailIn = h('input', {
-    type: 'range', min: '0', max: '100', value: '50', 'aria-label': 'Details',
-    oninput: e => { detail = +e.target.value; schedule(); },
-  });
-  const origToggle = h('label.check', {},
-    h('input', { type: 'checkbox', onchange: e => stage.classList.toggle('with-orig', e.target.checked) }), 'Original zeigen');
-  const nameIn = h('input.text', { type: 'text', maxLength: 40, placeholder: 'Name der Vorlage', 'aria-label': 'Name' });
-  const saveBtn = h('button.btn.big', { onclick: save, disabled: true }, icon('check', 22), 'Speichern & zeichnen');
+  const empty = h('div.import-empty', {},
+    h('button.btn.big', { onclick: choose }, icon('plus', 22), 'Bild wählen'));
+  const paper = h('div.paper');
+  const nameIn = h('input.text', { type: 'text', maxLength: 40, placeholder: 'Wie heißt das Bild?', 'aria-label': 'Name' });
+  const saveBtn = h('button.btn.big', { onclick: save }, icon('check', 22), 'Los geht’s');
+  const editor = h('div.import-edit', { hidden: true },
+    paper, nameIn, saveBtn,
+    h('button.link', { onclick: choose }, 'Anderes Bild'));
+  const oops = h('p.oops', { hidden: true }, 'Auf dem Bild ist nichts zu sehen. Probier ein anderes.');
 
-  const editor = h('section.editor', { hidden: true },
-    stage, info,
-    h('div.row', {}, h('span.label', {}, 'Art'), modeSeg),
-    h('div.row', {}, h('span.label', {}, 'Details'), h('span.range', {}, h('small', {}, 'wenig'), detailIn, h('small', {}, 'viel'))),
-    h('div.row', {}, origToggle),
-    h('div.row', {}, nameIn),
-    saveBtn,
-    h('button.btn.ghost', { onclick: () => fileIn.click() }, 'Anderes Bild'));
-
-  root.classList.add('importer');
+  root.classList.add('page', 'importer');
   root.append(
     h('header.top', {},
       h('a.round', { href: '#/', 'aria-label': 'Zurück' }, icon('back')),
-      h('h1', {}, 'Bild importieren')),
-    pick, editor, fileIn);
-
-  function updateSeg() {
-    modeSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === mode)));
-  }
-
-  function setMode(k) { mode = k; updateSeg(); run(); }
+      h('h1', {}, 'Neues Bild')),
+    empty, oops, editor, fileIn);
 
   async function load(file) {
     if (!file) return;
-    let bmp;
-    try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
-    catch { toast('Dieses Bild lässt sich nicht öffnen'); return; }
-    const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
-    const w = Math.max(1, Math.round(bmp.width * k)), hh = Math.max(1, Math.round(bmp.height * k));
-    const canvas = document.createElement('canvas');
-    canvas.width = w; canvas.height = hh;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, w, hh); // durchsichtige Stellen = weißes Papier
-    ctx.drawImage(bmp, 0, 0, w, hh);
-    bmp.close?.();
-    const data = ctx.getImageData(0, 0, w, hh);
-
-    if (imgUrl) URL.revokeObjectURL(imgUrl);
-    imgUrl = URL.createObjectURL(file);
-    origImg.src = imgUrl;
-    art.setAttribute('viewBox', `0 0 ${w} ${hh}`);
-    stage.style.aspectRatio = `${w} / ${hh}`;
-    mode = detectMode(data);
-    updateSeg();
-    nameIn.value = cleanName(file.name);
     fileIn.value = '';
-    worker.postMessage({ type: 'image', img: data });
-    pick.hidden = true;
-    editor.hidden = false;
-    run();
-  }
-
-  function schedule() { clearTimeout(timer); timer = setTimeout(run, 120); }
-
-  function run() {
-    busy.hidden = false;
     saveBtn.disabled = true;
-    worker.postMessage({ type: 'run', id: ++job, opts: { mode, detail } });
-  }
-
-  worker.onmessage = e => {
-    const m = e.data;
-    if (m.id !== job) return; // veraltetes Ergebnis
-    busy.hidden = true;
-    if (m.error) { info.textContent = 'Fehler bei der Umwandlung: ' + m.error; return; }
-    result = m;
-    render();
-  };
-  worker.onerror = e => { busy.hidden = true; info.textContent = 'Fehler bei der Umwandlung: ' + (e.message || 'unbekannt'); };
-
-  function render() {
-    art.replaceChildren();
-    const n = result.steps.length;
-    result.steps.forEach((step, i) => {
-      // Farbverlauf zeigt die Reihenfolge: zuerst Türkis, zum Schluss Pink
-      const g = s('g', { stroke: `hsl(${170 + 160 * (n > 1 ? i / (n - 1) : 0)} 90% 62%)` });
-      for (const d of step.p) g.append(s('path', { d }));
-      art.append(g);
-    });
-    const c = result.strokeCount;
-    if (!c) {
-      info.textContent = 'Keine Linien gefunden. Stell die Details höher oder probier „Foto“.';
-      saveBtn.disabled = true;
-      return;
-    }
-    info.textContent = `${c} Striche in ${n} Schritten · ${LEVELS[difficultyOf(c)]}` +
-      (c > 400 ? ' · ziemlich viel, vielleicht Details runterdrehen' : '');
+    let res;
+    try { res = await prepare(file); } catch { res = null; }
+    oops.hidden = !!res;
+    if (!res) return;
+    if (current) forgetArt(current.tempId);
+    current = { ...res, tempId: 'tmp' + Date.now() };
+    paper.replaceChildren(artEl({ id: current.tempId, image: res.blob, w: res.w, h: res.h }));
+    paper.style.aspectRatio = `${res.w} / ${res.h}`;
+    nameIn.value = nameFrom(file);
+    empty.hidden = true;
+    editor.hidden = false;
     saveBtn.disabled = false;
   }
 
   async function save() {
-    if (!result) return;
+    if (!current) return;
+    saveBtn.disabled = true;
     const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const tpl = {
-      id,
-      name: nameIn.value.trim() || 'Mein Bild',
-      category: 'Meine',
-      difficulty: difficultyOf(result.strokeCount),
-      w: result.w,
-      h: result.h,
-      steps: result.steps,
-      created: Date.now(),
-      builtin: false,
-    };
     try {
-      await saveUser(tpl);
+      await saveUser({ id, name: nameIn.value.trim() || 'Mein Bild', w: current.w, h: current.h, image: current.blob, created: Date.now() });
       location.hash = '#/zeichnen/' + id;
-    } catch (e) {
-      toast('Speichern hat nicht geklappt: ' + e.message, 3500);
+    } catch {
+      saveBtn.disabled = false;
+      oops.textContent = 'Speichern hat nicht geklappt. Ist der Speicher voll?';
+      oops.hidden = false;
     }
   }
 
-  return () => {
-    clearTimeout(timer);
-    worker.terminate();
-    if (imgUrl) URL.revokeObjectURL(imgUrl);
-  };
+  // Bild wurde schon auf der Übersicht ausgewählt
+  if (handoff.file) { const f = handoff.file; handoff.file = null; load(f); }
+
+  return () => { if (current) forgetArt(current.tempId); };
 }

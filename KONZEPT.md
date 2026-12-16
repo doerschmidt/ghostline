@@ -25,5 +25,6 @@ dem Blatt, die Kamera zeigt das Papier, darüber liegt die Vorlage. Gezeichnet w
 
 Stufe 1 gebaut und im Browser getestet (ohne echte Kamera, die ist im Test-Browser gesperrt):
 Übersicht, Zeichenansicht (Blättern, Striche-Modus, Verschieben, Schloss, Fertig-Bildschirm), Import mit
-Umwandlung und Speichern, Manifest, Service Worker, Symbole. Noch nicht online (GitHub Pages) und noch nicht
-am echten Handy mit Kamera, Licht und „Bild fixieren“ getestet.
+Umwandlung und Speichern, Manifest, Service Worker, Symbole. Live seit 2026-12-16 unter
+<https://doerschmidt.github.io/ghostline/> (GitHub Pages aus `main`, Push = live). Noch nicht am echten Handy
+mit Kamera, Licht, „Bild fixieren“, Zwei-Finger-Gesten und Offline-Modus getestet.

@@ -9,7 +9,7 @@ dem Blatt, die Kamera zeigt das Papier, darüber liegt die Vorlage. Gezeichnet w
 | Stil | hell und freundlich, Indigo-Violett auf kühlem Hellgrund (kein Orange), Pastellkarten, runde Knöpfe; keine Erklärtexte, nicht kindlich |
 | Anzeige | **immer das ganze Bild**, kein Strich-für-Strich (Entscheidung vom 2026-12-16) |
 | Übersicht | Suche oben, Reiter Zuletzt / Meine / Alle (keine Schwierigkeitsstufen) |
-| Suche | eigene Vorlagen nach Name + Pixabay („Aus dem Internet“, SafeSearch, Suchwort + „ausmalbild“) |
+| Suche | eigene Vorlagen nach Name + Pixabay („Aus dem Internet“, SafeSearch, Suchwort + „ausmalbild“; Treffer ohne das Suchwort in den Schlagwörtern werden aussortiert, weil Pixabay unbekannte Wörter ignoriert). Bekannte Figuren (Grinch …) gibt es dort nicht → Knopf „Bei Google suchen“ (SafeSearch), Bild dann an Ghostline teilen |
 | Eigene Bilder | Zuschneiden, „Hintergrund weg“ (vom Rand erreichbare ähnliche Farben), dann **Original** (1:1, Weiß durchsichtig) oder **Linien** (automatische Umwandlung, Regler wenig/viel). Fotos starten mit Linien, Ausmalbilder mit Original |
 | Zeichnen | verschieben/zoomen/drehen mit Fingern, Doppeltipp zentriert, Schloss hält Vorlage und Belichtung/Schärfe fest; Deutlichkeit, Farbe, Licht |
 | Foto am Ende | Kamera-Knopf oben in der Zeichenansicht: Foto vom Blatt ohne Vorlage, Reiter „Fotos“ (nur sichtbar, wenn es welche gibt), Teilen übers Handy-Menü oder Herunterladen |

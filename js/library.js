@@ -73,8 +73,21 @@ export async function showLibrary(root) {
       ...(mine.length ? [h('div.grid', {}, ...mine.map(card))] : []), // replaceChildren würde null als Text schreiben
       h('h2.section', {}, 'Aus dem Internet'),
       web, more,
-      h('p.credit', {}, 'Bilder von ', h('a', { href: 'https://pixabay.com/', target: '_blank', rel: 'noopener' }, 'Pixabay')));
+      h('p.credit', {}, 'Bilder von ', h('a', { href: 'https://pixabay.com/', target: '_blank', rel: 'noopener' }, 'Pixabay')),
+      // Bekannte Figuren (Grinch, Disney …) gibt es auf Pixabay nicht: dann bei Google suchen und das Bild an Ghostline teilen
+      h('a.btn.soft.google', {
+        href: 'https://www.google.com/search?tbm=isch&safe=active&q=' + encodeURIComponent(q + ' ausmalbild'),
+        target: '_blank', rel: 'noopener',
+      }, icon('search', 20), 'Bei Google suchen'));
     loadWeb(q, 1, web, more);
+  }
+
+  // Pixabay lässt unbekannte Wörter einfach weg und zeigt dann Beliebiges: nur Treffer behalten, deren
+  // Schlagwörter alle Suchwörter enthalten (Wortanfang genügt, damit „drache“ auch „drachen“ findet).
+  function relevant(hit, q) {
+    const tags = hit.tags.toLowerCase();
+    return q.split(/\s+/).filter(w => w.length > 2)
+      .every(w => tags.includes(w.slice(0, Math.max(4, w.length - 2))));
   }
 
   async function loadWeb(q, p, web, more) {
@@ -85,9 +98,10 @@ export async function showLibrary(root) {
     try {
       const res = await searchImages(q, p);
       if (my !== searchToken) return;
-      web.append(...res.hits.map(hit => webCard(hit, q)));
-      if (!web.children.length) spinner.after(h('p.quiet', {}, 'Nichts gefunden. Probier ein anderes Wort.'));
-      more.hidden = web.children.length >= res.total || !res.hits.length;
+      const hits = res.hits.filter(hit => relevant(hit, q));
+      web.append(...hits.map(hit => webCard(hit, q)));
+      if (!web.children.length) spinner.after(h('p.quiet', {}, 'Dazu gibt’s hier leider nichts.'));
+      more.hidden = !hits.length || p * 30 >= res.total;
     } catch {
       if (my === searchToken) spinner.after(h('p.quiet', {}, 'Keine Verbindung zum Internet.'));
     } finally {

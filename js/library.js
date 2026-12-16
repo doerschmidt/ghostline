@@ -3,6 +3,7 @@ import { h, icon, artEl, forgetArt, toast } from './ui.js';
 import { BUILTIN } from './templates.js';
 import { listUser, deleteUser, listPhotos, prefs, handoff, forgetRecent } from './store.js';
 import { photoCard } from './photos.js';
+import { exportAll, importFile } from './backup.js';
 import { searchImages, downloadImage } from './pixabay.js';
 
 const TABS = [['zuletzt', 'Zuletzt'], ['meine', 'Meine'], ['alle', 'Alle'], ['fotos', 'Fotos']];
@@ -62,6 +63,22 @@ export async function showLibrary(root) {
   };
   document.addEventListener('paste', onPaste);
 
+  /** „+“: kleines Menü mit Bild auswählen und Einfügen (ohne Zwischenablage-Zugriff direkt die Auswahl). */
+  function openAdd(anchor) {
+    if (!navigator.clipboard?.read) return fileIn.click();
+    const r = anchor.getBoundingClientRect();
+    const close = () => back.remove();
+    const item = (ic, text, fn) => h('button', { onclick: () => { close(); fn(); } }, icon(ic, 22), text);
+    const menu = h('div.menu', {},
+      item('plus', 'Bild auswählen', () => fileIn.click()),
+      item('paste', 'Kopiertes Bild einfügen', pasteImage));
+    menu.style.top = r.bottom + 8 + 'px';
+    menu.style.right = Math.max(12, innerWidth - r.right) + 'px';
+    if (r.bottom + 140 > innerHeight) { menu.style.top = ''; menu.style.bottom = innerHeight - r.top + 8 + 'px'; }
+    const back = h('div.menu-back', { onclick: e => { if (e.target === back) close(); } }, menu);
+    document.body.append(back);
+  }
+
   function render() {
     const q = query.trim().toLowerCase();
     chips.hidden = !!q;
@@ -81,6 +98,7 @@ export async function showLibrary(root) {
     const grid = h('div.grid', {}, ...list.map(card));
     if (tab === 'meine') grid.append(addCard());
     content.replaceChildren(grid);
+    if (tab === 'meine') content.append(backupRow());
     if (tab === 'zuletzt' && !list.length) content.append(h('p.quiet', {}, 'Hier landet, was ihr zuletzt gezeichnet habt.'));
   }
 
@@ -170,8 +188,45 @@ export async function showLibrary(root) {
     return el;
   }
 
+  // Sichern / Laden: alle eigenen Bilder und Fotos in eine Datei, z. B. fürs andere Handy
+  const backupIn = h('input', {
+    type: 'file', accept: '.json,application/json', hidden: true,
+    onchange: async e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const n = await importFile(file);
+        toast(n.vorlagen + n.fotos ? `${count(n.vorlagen, 'Bild', 'Bilder')} und ${count(n.fotos, 'Foto', 'Fotos')} geladen.` : 'Alles davon war schon da.');
+        window.dispatchEvent(new HashChangeEvent('hashchange')); // Übersicht neu aufbauen
+      } catch {
+        toast('Das ist keine Ghostline-Sicherung.');
+      }
+    },
+  });
+  const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+  function backupRow() {
+    return h('div.backup', {},
+      h('button.pill', {
+        onclick: async e => {
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          try {
+            const n = await exportAll();
+            if (n) toast(`Gesichert: ${count(n.vorlagen, 'Bild', 'Bilder')}, ${count(n.fotos, 'Foto', 'Fotos')}.`);
+          } catch {
+            toast('Sichern hat nicht geklappt.');
+          } finally {
+            btn.disabled = false;
+          }
+        },
+      }, icon('share', 20), 'Sichern'),
+      h('button.pill', { onclick: () => backupIn.click() }, icon('download', 20), 'Sicherung laden'));
+  }
+
   function addCard() {
-    return h('button.card.add', { onclick: () => fileIn.click() },
+    return h('button.card.add', { onclick: e => openAdd(e.currentTarget) },
       h('div.card-art', {}, icon('plus', 40)), h('span.card-name', {}, 'Bild hinzufügen'));
   }
 
@@ -179,11 +234,9 @@ export async function showLibrary(root) {
   root.append(
     h('header.top', {},
       h('div.brand', {}, h('img.logo', { src: 'icons/icon.svg', alt: '', width: 36, height: 36 }), 'Ghostline'),
-      h('div.bar-group', {},
-        navigator.clipboard?.read ? h('button.round', { 'aria-label': 'Kopiertes Bild einfügen', onclick: pasteImage }, icon('paste')) : null,
-        h('button.round.accent', { 'aria-label': 'Eigenes Bild hinzufügen', onclick: () => fileIn.click() }, icon('plus')))),
+      h('button.round.accent', { 'aria-label': 'Eigenes Bild hinzufügen', onclick: e => openAdd(e.currentTarget) }, icon('plus'))),
     h('label.search', {}, icon('search', 20), searchIn),
-    chips, content, fileIn);
+    chips, content, fileIn, backupIn);
   render();
   return () => {
     document.removeEventListener('paste', onPaste);

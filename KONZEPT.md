@@ -15,23 +15,26 @@ dem Blatt, die Kamera zeigt das Papier, darüber liegt die Vorlage. Gezeichnet w
 | Foto am Ende | Kamera-Knopf oben in der Zeichenansicht: Foto vom Blatt ohne Vorlage, Reiter „Fotos“ (nur sichtbar, wenn es welche gibt), Teilen übers Handy-Menü oder Herunterladen |
 | Zeitraffer | läuft automatisch, solange das Schloss zu ist (roter Punkt): alle 2 s ein Bild vom Blatt (720 px), ab 360 Bildern ausgedünnt. Beim Foto wird daraus ein Video (3–15 s, MP4 wo möglich, sonst WebM) und zum Foto gelegt |
 | Teilen aus anderen Apps | Web Share Target (nur bei installierter App, **nicht auf dem iPhone**): Bild landet über `sw.js` (POST `./teilen`, Cache `ghostline-geteilt`) in „Neues Bild“; nur ein Link → Hinweis, das Bild selbst zu teilen |
-| Einfügen | Knopf oben neben „+“ (Zwischenablage) und Strg+V – der Weg fürs iPhone: Bild gedrückt halten → Kopieren → in Ghostline einfügen |
+| Einfügen | im „+“-Menü („Bild auswählen“ / „Kopiertes Bild einfügen“) und per Strg+V – der Weg fürs iPhone: Bild gedrückt halten → Kopieren → in Ghostline einfügen. Ohne Zwischenablage-Zugriff öffnet „+“ direkt die Bildauswahl |
 | Browser-Gesten | Seiten-Zoom (Doppeltipp, zwei Finger), Markieren und Menü bei langem Drücken sind abgeschaltet (CSS + `app.js`), außer in Eingabefeldern |
 | Kamera | bleibt beim Wechsel zwischen Vorlagen an (2 min Nachlauf, im Hintergrund 1 min), damit nicht ständig neu gefragt wird |
-| Speicher | nur auf dem Gerät (IndexedDB), Teilen per Export/Import-Datei |
+| Speicher | nur auf dem Gerät (IndexedDB) |
+| Sichern & Laden | im Reiter „Meine“: alle eigenen Bilder und Fotos (mit Zeitraffer) als eine JSON-Datei (`backup.js`), teilen oder herunterladen; Laden ergänzt nur, Vorhandenes bleibt |
+| Mitgelieferte Vorlagen | 17 eigene Originalmotive (u. a. Mandala, Burg, Leuchtturm, T-Rex). Der Nutzer will keine weiteren selbst gezeichneten Vorlagen (2026-12-16); neue Bilder kommen über Suche, Einfügen und Teilen |
 | Hosting | GitHub Pages, öffentliches Repo `doerschmidt/ghostline`, Push = live |
 
 ## Stufen
 
 1. **Spielbar** (fertig)
 2. **Suchen & festhalten:** Pixabay-Suche, Zuschneiden, Hintergrund weg, Zuletzt, Foto am Ende mit Reiter „Fotos“, Teilen aus anderen Apps, Einfügen, Zeitraffer (fertig)
-3. **Vollständig:** Export/Import von Vorlagen, mehr und detailreichere eigene Vorlagen, Feinschliff
+3. **Vollständig:** Sichern & Laden, 7 neue detailreichere Vorlagen, Einfügen im „+“-Menü (fertig). Weitere eigene Vorlagen sind nicht gewünscht
 
 ## Stand (2026-12-16)
 
 Live unter <https://doerschmidt.github.io/ghostline/>. Im Browser getestet: Suche (Pixabay liefert Treffer und
 Bilder lassen sich übernehmen), Original/Linien, Zuschneiden, Hintergrund weg, Zuletzt, Reiter Fotos (Ansicht,
 Löschen), Empfang geteilter Bilder (nachgestellt), Zeitraffer-Video aus künstlichem Kamerabild, Einfügen (Strg+V und
-Knopf mit nachgestellter Zwischenablage), abgefangene Browser-Gesten. Noch nicht am echten Handy getestet: Kamera,
+Knopf mit nachgestellter Zwischenablage), abgefangene Browser-Gesten, „+“-Menü, Sichern → alles löschen → Laden
+(inkl. Foto mit Video, kein doppeltes Laden, kaputte Datei abgelehnt). Noch nicht am echten Handy getestet: Kamera,
 Foto-Knopf, Zeitraffer mit echter Kamera, Teilen-Menü, Einfügen auf dem iPhone, ob die Kamera-Abfrage seltener
 kommt, Play/Pause weg, Licht, Gesten, offline.

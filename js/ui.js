@@ -48,6 +48,7 @@ const ICONS = {
   camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 .01 0',
   share: 'M12 15V3M7 8l5-5 5 5M5 13v7h14v-7',
   play: 'M8 5v14l11-7z',
+  download: 'M12 3v12M7 10l5 5 5-5M5 15v5h14v-5',
   paste: 'M9 4h6v3H9zM9 5.5H6v15h12v-15h-3',
   wand: 'M4 20 15 9M14 4v3M12.5 5.5h3M19 9v3M17.5 10.5h3M18 3v2M17 4h2',
 };

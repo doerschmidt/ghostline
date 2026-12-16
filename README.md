@@ -27,6 +27,7 @@ Am Handy funktioniert die Kamera nur über HTTPS, also auf der Live-Seite.
 | `js/library.js` | Übersicht: Suche (eigene + Pixabay), Zuletzt / Meine / Alle, „+“ für eigene Bilder |
 | `js/draw.js` | Zeichenansicht: Gesten, Festhalten, Deutlichkeit, Farbe, Licht |
 | `js/photos.js` | Fotos der fertigen Bilder: Großansicht (Foto/Zeitraffer), Teilen, Löschen |
+| `js/backup.js` | Sichern & Laden aller eigenen Bilder und Fotos als JSON-Datei |
 | `js/timelapse.js` | Zeitraffer: Einzelbilder sammeln, daraus ein Video machen |
 | `js/camera.js` | Gemeinsamer Kamera-Zugang, bleibt zwischen Vorlagen an |
 | `js/import.js` | Eigenes Bild: zuschneiden, Hintergrund weg, Original (Weiß durchsichtig) oder Linien |

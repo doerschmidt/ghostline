@@ -134,8 +134,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: .5rem .85rem; border-radius: 999px; font-weight: 700; font-size: .92rem; box-shadow: var(--shadow); }
 .pill.on { background: var(--accent); color: #fff; }
 .crop-edit { display: grid; gap: 1rem; max-width: 520px; margin: 0 auto; }
-.crop { position: relative; touch-action: none; user-select: none; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
-.crop img { display: block; width: 100%; max-height: 62vh; object-fit: contain; pointer-events: none; }
+.crop { position: relative; justify-self: center; width: fit-content; touch-action: none; user-select: none; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+.crop img { display: block; width: auto; height: auto; max-width: 100%; max-height: 62vh; pointer-events: none; }
 .crop-box { position: absolute; border: 3px solid var(--accent); box-shadow: 0 0 0 100vmax rgba(37, 33, 58, .45); cursor: move; }
 .handle { position: absolute; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 3px solid var(--accent); }
 .handle[data-c="nw"] { left: -4px; top: -4px; }

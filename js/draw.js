@@ -54,10 +54,16 @@ export async function showDraw(root, id) {
 
   // ---------- Darstellung ----------
   let base = { min: 1, cx: 0, cy: 0 };
+  // Die Vorlage passt in den freien Bereich zwischen oberer Leiste und unterem Regler (auch quer)
   function layout() {
     const r = stage.getBoundingClientRect();
-    const k = Math.min(r.width * 0.86 / t.w, r.height * 0.72 / t.h);
-    base = { min: Math.min(r.width, r.height), cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+    const freeTop = top.getBoundingClientRect().bottom - r.top + 8;
+    const freeBottom = dock.getBoundingClientRect().top - r.top - 8;
+    const freeH = Math.max(80, freeBottom - freeTop);
+    const k = Math.min(r.width * 0.86 / t.w, freeH * 0.94 / t.h);
+    const cy = freeTop + freeH / 2;
+    base = { min: Math.min(r.width, r.height), cx: r.left + r.width / 2, cy: r.top + cy };
+    overlay.style.top = cy + 'px';
     overlay.style.width = t.w * k + 'px';
     overlay.style.height = t.h * k + 'px';
     applyTransform();

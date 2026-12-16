@@ -1,6 +1,7 @@
 // Zeichenansicht: Kamerabild vom Blatt, die ganze Vorlage darüber.
 import { h, icon, artEl } from './ui.js';
-import { getTemplate, prefs } from './store.js';
+import { getTemplate, prefs, markRecent } from './store.js';
+import { acquireCamera, releaseCamera } from './camera.js';
 
 const COLORS = ['#ff3d7f', '#2a6dff', '#13a874', '#1d1b22'];
 
@@ -12,6 +13,7 @@ const angle = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
 export async function showDraw(root, id) {
   const t = await getTemplate(id);
   if (!t) { location.replace('#/'); return; }
+  markRecent(id);
 
   const st = {
     opacity: clamp(prefs.get('opacity', 0.85), 0.15, 1),
@@ -21,7 +23,11 @@ export async function showDraw(root, id) {
   const pos = { tx: 0, ty: 0, s: 1, r: 0, ...prefs.get('pos:' + id, {}) };
 
   // ---------- Aufbau ----------
-  const video = h('video', { playsInline: true, muted: true, autoplay: true });
+  // Ohne Bedienelemente, Bild-im-Bild und Streaming, damit kein Play/Pause auftaucht
+  const video = h('video', {
+    playsInline: true, muted: true, autoplay: true, controls: false,
+    disablePictureInPicture: true, disableRemotePlayback: true, tabIndex: -1,
+  });
   const art = artEl(t);
   const overlay = h('div.overlay', {}, art);
   const nocam = h('div.nocam', { hidden: true }, 'Keine Kamera. Bitte im Browser erlauben.');
@@ -147,22 +153,20 @@ export async function showDraw(root, id) {
   }, { passive: false });
 
   // ---------- Kamera ----------
-  let stream = null, track = null, caps = {}, closed = false, torchOn = false;
+  let track = null, caps = {}, closed = false, torchOn = false;
 
   async function startCamera() {
     if (!navigator.mediaDevices?.getUserMedia) return noCamera();
     try {
-      const ms = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-      });
-      if (closed) { ms.getTracks().forEach(tr => tr.stop()); return; }
-      stream = ms;
+      const ms = await acquireCamera();
+      if (closed) return;
       video.srcObject = ms;
       await video.play().catch(() => {});
       track = ms.getVideoTracks()[0];
       caps = track.getCapabilities?.() || {};
       torchBtn.hidden = !caps.torch;
+      nocam.hidden = true;
+      root.classList.remove('no-camera');
     } catch {
       noCamera();
     }
@@ -207,7 +211,11 @@ export async function showDraw(root, id) {
       if ('wakeLock' in navigator && document.visibilityState === 'visible') wake = await navigator.wakeLock.request('screen');
     } catch { /* nicht schlimm */ }
   }
-  const onVisible = () => { if (document.visibilityState === 'visible') keepAwake(); };
+  const onVisible = () => {
+    if (document.visibilityState !== 'visible') return;
+    keepAwake();
+    if (track?.readyState !== 'live') startCamera(); // Kamera war im Hintergrund aus
+  };
   const onResize = () => layout();
   document.addEventListener('visibilitychange', onVisible);
   window.addEventListener('resize', onResize);
@@ -219,7 +227,10 @@ export async function showDraw(root, id) {
 
   return () => {
     closed = true;
-    stream?.getTracks().forEach(tr => tr.stop());
+    if (torchOn) track?.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+    if (st.locked) holdCamera(false);
+    video.srcObject = null;
+    releaseCamera();
     wake?.release().catch(() => {});
     document.removeEventListener('visibilitychange', onVisible);
     window.removeEventListener('resize', onResize);

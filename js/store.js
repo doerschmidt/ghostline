@@ -35,8 +35,19 @@ export async function getTemplate(id) {
   return BUILTIN.find(t => t.id === id) || run('readonly', st => st.get(id));
 }
 
-/** Übergabe einer gerade gewählten Bilddatei von der Übersicht an den Import. */
-export const handoff = { file: null };
+/** Übergabe einer gerade gewählten Bilddatei (und eines Namensvorschlags) an den Import. */
+export const handoff = { file: null, name: '' };
+
+/** Zuletzt benutzte Vorlagen, neueste zuerst. */
+export function markRecent(id) {
+  const list = prefs.get('recent', []).filter(x => x !== id);
+  list.unshift(id);
+  prefs.set('recent', list.slice(0, 24));
+}
+
+export function forgetRecent(id) {
+  prefs.set('recent', prefs.get('recent', []).filter(x => x !== id));
+}
 
 export const prefs = {
   get(key, fallback) {

@@ -6,24 +6,24 @@ dem Blatt, die Kamera zeigt das Papier, darüber liegt die Vorlage. Gezeichnet w
 | Thema | Entscheidung |
 |---|---|
 | Plattform | Web-App (PWA), installierbar, zuerst Android, später auch iPad, offline nutzbar |
-| Stil | hell, warm und freundlich, runde Knöpfe, Pastellkarten; keine Erklärtexte, nicht kindlich |
-| Anzeige | **immer das ganze Bild** (keine Schritte, keine Einzelstriche – Entscheidung vom 2026-12-16) |
-| Aufbau | Vorlage mit Fingern verschieben/zoomen/drehen, Doppeltipp zentriert, Schloss hält sie fest (und Belichtung/Schärfe gleich mit); Deutlichkeit, Farbe, Licht |
-| Eigene Bilder | Bild wird 1:1 übernommen, Weiß wird durchsichtig, Ränder abgeschnitten (bis 1800 px). Keine Umwandlung in Linien, damit detailreiche Ausmalbilder vollständig bleiben |
-| Bilder finden | Galerie-Import; später Pixabay-Suche (SafeSearch) und Teilen aus Chrome |
+| Stil | hell und freundlich, Indigo-Violett auf kühlem Hellgrund (kein Orange), Pastellkarten, runde Knöpfe; keine Erklärtexte, nicht kindlich |
+| Anzeige | **immer das ganze Bild**, kein Strich-für-Strich (Entscheidung vom 2026-12-16) |
+| Übersicht | Suche oben, Reiter Zuletzt / Meine / Alle (keine Schwierigkeitsstufen) |
+| Suche | eigene Vorlagen nach Name + Pixabay („Aus dem Internet“, SafeSearch, Suchwort + „ausmalbild“) |
+| Eigene Bilder | Zuschneiden, „Hintergrund weg“ (vom Rand erreichbare ähnliche Farben), dann **Original** (1:1, Weiß durchsichtig) oder **Linien** (automatische Umwandlung, Regler wenig/viel). Fotos starten mit Linien, Ausmalbilder mit Original |
+| Zeichnen | verschieben/zoomen/drehen mit Fingern, Doppeltipp zentriert, Schloss hält Vorlage und Belichtung/Schärfe fest; Deutlichkeit, Farbe, Licht |
+| Kamera | bleibt beim Wechsel zwischen Vorlagen an (2 min Nachlauf, im Hintergrund 1 min), damit nicht ständig neu gefragt wird |
 | Speicher | nur auf dem Gerät (IndexedDB), Teilen per Export/Import-Datei |
-| Ergebnis | Foto am Ende, optional Zeitraffer-Video, „Meine Bilder“ |
-| Eingebaute Vorlagen | eigene Linienzeichnungen in drei Schwierigkeitsstufen; schwierige Bilder kommen vor allem über Import und Suche |
 | Hosting | GitHub Pages, öffentliches Repo `doerschmidt/ghostline`, Push = live |
 
 ## Stufen
 
-1. **Spielbar** (fertig): Kamera + Vorlage, Ausrichten/Festhalten, 10 Vorlagen, eigene Bilder importieren, installierbar
-2. **Suchen & festhalten:** Pixabay-Suche (Schlüssel kommt vom Vater), Teilen aus Chrome, Foto, Zeitraffer, „Meine Bilder“
-3. **Vollständig:** Export/Import von Vorlagen, mehr und schwierigere eigene Vorlagen, Feinschliff
+1. **Spielbar** (fertig)
+2. **Suchen & festhalten:** Pixabay-Suche, Zuschneiden, Hintergrund weg, Zuletzt (fertig); offen: Teilen aus Chrome, Foto am Ende, Zeitraffer, „Meine Bilder“
+3. **Vollständig:** Export/Import von Vorlagen, mehr und detailreichere eigene Vorlagen, Feinschliff
 
 ## Stand (2026-12-16)
 
-Live unter <https://doerschmidt.github.io/ghostline/>. Umgebaut auf „nur ganzes Bild“ und freundliches Design;
-Import mit einem detailreichen Ausmalbild getestet (alle Details bleiben). Noch nicht am echten Handy mit Kamera,
-Licht, Zwei-Finger-Gesten und Offline-Modus getestet.
+Live unter <https://doerschmidt.github.io/ghostline/>. Im Browser getestet: Suche (Pixabay liefert Treffer und
+Bilder lassen sich übernehmen), Original/Linien, Zuschneiden, Hintergrund weg, Zuletzt. Noch nicht am echten
+Handy getestet: Kamera, ob die Kamera-Abfrage seltener kommt, Play/Pause weg, Licht, Zwei-Finger-Gesten, offline.

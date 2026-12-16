@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const BG = [255, 107, 74], GHOST = [255, 255, 255], INK = [42, 34, 48];
+const BG = [91, 75, 219], GHOST = [110, 231, 200], INK = [255, 255, 255];
 const P = [[104, 372], [180, 120], [320, 420], [408, 150]]; // kubische Kurve im 512er-Raster
 const WIDTH = 36, DONE = 0.6;
 

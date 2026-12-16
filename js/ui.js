@@ -1,5 +1,15 @@
 // Kleine DOM-Helfer, Symbole und Bilder der Vorlagen.
 
+/** Kurze Meldung unten am Rand, verschwindet von selbst. */
+export function toast(text, ms = 4000) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const el = document.createElement('p');
+  el.className = 'toast';
+  el.textContent = text;
+  document.body.append(el);
+  setTimeout(() => el.remove(), ms);
+}
+
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /** Erzeugt ein HTML-Element: h('button.big', { onclick }, 'Text', kind) */
@@ -37,6 +47,8 @@ const ICONS = {
   crop: 'M7 3v12a2 2 0 0 0 2 2h12M3 7h12a2 2 0 0 1 2 2v12',
   camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 .01 0',
   share: 'M12 15V3M7 8l5-5 5 5M5 13v7h14v-7',
+  play: 'M8 5v14l11-7z',
+  paste: 'M9 4h6v3H9zM9 5.5H6v15h12v-15h-3',
   wand: 'M4 20 15 9M14 4v3M12.5 5.5h3M19 9v3M17.5 10.5h3M18 3v2M17 4h2',
 };
 

@@ -3,6 +3,7 @@ import { h, icon, artEl } from './ui.js';
 import { getTemplate, prefs, markRecent, savePhoto } from './store.js';
 import { acquireCamera, releaseCamera } from './camera.js';
 import { openPhoto } from './photos.js';
+import { createRecorder, renderTimelapse, canTimelapse } from './timelapse.js';
 
 const COLORS = ['#ff3d7f', '#2a6dff', '#13a874', '#1d1b22'];
 
@@ -85,6 +86,9 @@ export async function showDraw(root, id) {
     root.classList.toggle('locked', st.locked);
     pointers.clear();
     holdCamera(st.locked); // Belichtung und Schärfe gleich mit festhalten
+    // Zeitraffer läuft, solange festgehalten ist (dann wird gezeichnet)
+    if (st.locked && track && canTimelapse()) recorder.start(); else recorder.stop();
+    root.classList.toggle('rec', recorder.running);
   }
 
   function resetPos() {
@@ -156,6 +160,7 @@ export async function showDraw(root, id) {
 
   // ---------- Kamera ----------
   let track = null, caps = {}, closed = false, torchOn = false;
+  const recorder = createRecorder(video);
 
   async function startCamera() {
     if (!navigator.mediaDevices?.getUserMedia) return noCamera();
@@ -202,7 +207,14 @@ export async function showDraw(root, id) {
     const photo = { id: 'f' + Date.now().toString(36), created: Date.now(), name: t.name, templateId: id, image: blob };
     let saved = true;
     try { await savePhoto(photo); } catch { saved = false; }
-    openPhoto(photo, { title: saved ? 'Gespeichert in Fotos' : 'Nicht gespeichert (Speicher voll?)' });
+    // Aus den gesammelten Bildern den Zeitraffer bauen und zum Foto legen
+    const pending = recorder.frames.length >= 6
+      ? renderTimelapse([...recorder.frames], blob).then(async v => {
+        if (v && saved) await savePhoto({ ...photo, video: v }).catch(() => {});
+        return v;
+      }).catch(() => null)
+      : null;
+    openPhoto(photo, { title: saved ? 'Gespeichert in Fotos' : 'Nicht gespeichert (Speicher voll?)', pending });
   }
 
   // Damit das Bild nicht pumpt, wenn die Hand ins Bild kommt. Geht nicht mit jeder Kamera.
@@ -247,6 +259,7 @@ export async function showDraw(root, id) {
 
   return () => {
     closed = true;
+    recorder.stop();
     if (torchOn) track?.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
     if (st.locked) holdCamera(false);
     video.srcObject = null;

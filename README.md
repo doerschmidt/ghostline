@@ -26,7 +26,8 @@ Am Handy funktioniert die Kamera nur über HTTPS, also auf der Live-Seite.
 | `js/app.js` | Einstieg, Router (`#/`, `#/zeichnen/<id>`, `#/import`) |
 | `js/library.js` | Übersicht: Suche (eigene + Pixabay), Zuletzt / Meine / Alle, „+“ für eigene Bilder |
 | `js/draw.js` | Zeichenansicht: Gesten, Festhalten, Deutlichkeit, Farbe, Licht |
-| `js/photos.js` | Fotos der fertigen Bilder: Großansicht, Teilen, Löschen |
+| `js/photos.js` | Fotos der fertigen Bilder: Großansicht (Foto/Zeitraffer), Teilen, Löschen |
+| `js/timelapse.js` | Zeitraffer: Einzelbilder sammeln, daraus ein Video machen |
 | `js/camera.js` | Gemeinsamer Kamera-Zugang, bleibt zwischen Vorlagen an |
 | `js/import.js` | Eigenes Bild: zuschneiden, Hintergrund weg, Original (Weiß durchsichtig) oder Linien |
 | `js/vectorize.js` | Bild → Linien (läuft im Worker `vectorize-worker.js`) |

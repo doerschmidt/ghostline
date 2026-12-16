@@ -1,5 +1,5 @@
 // Offline-Cache. Bei jeder Änderung an den Dateien VERSION hochzählen.
-const VERSION = 'ghostline-v7';
+const VERSION = 'ghostline-v9';
 const SHARE = 'ghostline-geteilt'; // Ablage für Bilder, die aus anderen Apps geteilt wurden
 const FILES = [
   './',
@@ -14,6 +14,7 @@ const FILES = [
   'js/draw.js',
   'js/import.js',
   'js/photos.js',
+  'js/timelapse.js',
   'js/camera.js',
   'js/config.js',
   'js/pixabay.js',

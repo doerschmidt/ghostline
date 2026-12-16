@@ -1,5 +1,5 @@
 // Startseite: Suche, zuletzt benutzte, eigene und alle Vorlagen.
-import { h, icon, artEl, forgetArt } from './ui.js';
+import { h, icon, artEl, forgetArt, toast } from './ui.js';
 import { BUILTIN } from './templates.js';
 import { listUser, deleteUser, listPhotos, prefs, handoff, forgetRecent } from './store.js';
 import { photoCard } from './photos.js';
@@ -41,6 +41,27 @@ export async function showLibrary(root) {
     handoff.name = name;
     location.hash = '#/import';
   }
+
+  // Einfügen: auf dem iPhone gibt es kein Teilen an Web-Apps, also Bild kopieren und hier einfügen
+  const NO_IMAGE = 'Kein Bild zum Einfügen. Halte ein Bild gedrückt und tippe auf „Kopieren“.';
+  async function pasteImage() {
+    try {
+      for (const item of await navigator.clipboard.read()) {
+        const type = item.types.find(ty => ty.startsWith('image/'));
+        if (type) return openImport(new File([await item.getType(type)], '', { type }), '');
+      }
+      toast(NO_IMAGE);
+    } catch {
+      toast(NO_IMAGE);
+    }
+  }
+  const onPaste = e => {
+    const file = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/'));
+    if (!file) return; // Text gehört ins Suchfeld
+    e.preventDefault();
+    openImport(file, '');
+  };
+  document.addEventListener('paste', onPaste);
 
   function render() {
     const q = query.trim().toLowerCase();
@@ -159,11 +180,16 @@ export async function showLibrary(root) {
   root.append(
     h('header.top', {},
       h('div.brand', {}, h('img.logo', { src: 'icons/icon.svg', alt: '', width: 36, height: 36 }), 'Ghostline'),
-      h('button.round.accent', { 'aria-label': 'Eigenes Bild hinzufügen', onclick: () => fileIn.click() }, icon('plus'))),
+      h('div.bar-group', {},
+        navigator.clipboard?.read ? h('button.round', { 'aria-label': 'Kopiertes Bild einfügen', onclick: pasteImage }, icon('paste')) : null,
+        h('button.round.accent', { 'aria-label': 'Eigenes Bild hinzufügen', onclick: () => fileIn.click() }, icon('plus')))),
     h('label.search', {}, icon('search', 20), searchIn),
     chips, content, fileIn);
   render();
-  return () => urls.forEach(u => URL.revokeObjectURL(u));
+  return () => {
+    document.removeEventListener('paste', onPaste);
+    urls.forEach(u => URL.revokeObjectURL(u));
+  };
 }
 
 function hash(str) {

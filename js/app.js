@@ -14,6 +14,7 @@ let token = 0;
 
 async function route() {
   const my = ++token;
+  document.querySelectorAll('.toast').forEach(t => t.remove());
   if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
   const [view, arg] = location.hash.replace(/^#\/?/, '').split('/');
   const fresh = document.createElement('div');
@@ -66,6 +67,14 @@ blockedNote.className = 'blocked-note';
 blockedNote.textContent = 'Ghostline ist noch in einem anderen Fenster offen. Bitte dort schließen, dann sind deine Bilder wieder da.';
 window.addEventListener('gl-db-blocked', () => document.body.append(blockedNote));
 window.addEventListener('gl-db-ready', () => { blockedNote.remove(); route(); });
+
+// Browser-Gesten abfangen, damit nichts verrutscht oder aufpoppt (ergänzt das CSS, v. a. für iPhone/iPad)
+const editable = t => t instanceof Element && t.closest('input, textarea, [contenteditable]');
+document.addEventListener('gesturestart', e => e.preventDefault());              // Zwei-Finger-Zoom (Safari)
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => { if (!editable(e.target)) e.preventDefault(); });
+document.addEventListener('contextmenu', e => { if (!editable(e.target)) e.preventDefault(); }); // langes Drücken
+document.addEventListener('dragstart', e => { if (!editable(e.target)) e.preventDefault(); });
 
 window.addEventListener('hashchange', route);
 route();

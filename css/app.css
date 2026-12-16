@@ -87,7 +87,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Foto-Ansicht */
 .sheet { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 1rem; background: rgba(37, 33, 58, .55); }
 .sheet-card { width: min(520px, 100%); max-height: 100%; display: grid; gap: .8rem; padding: .8rem; border-radius: 26px; background: var(--card); box-shadow: var(--shadow); }
-.sheet-card img { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 18px; background: var(--bg); }
+.sheet-card img, .sheet-card video { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 18px; background: var(--bg); }
+.card.photo .card-art { position: relative; }
+.badge { position: absolute; right: .5rem; bottom: .5rem; display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 50%; background: rgba(37, 33, 58, .7); color: #fff; }
+/* Zeitraffer läuft: roter Punkt am Schloss */
+.draw.rec .bar-group .round:last-child { position: relative; }
+.draw.rec .bar-group .round:last-child::after { content: ''; position: absolute; top: 4px; right: 4px; width: 11px; height: 11px;
+  border-radius: 50%; background: #ff3b4d; border: 2px solid #fff; animation: blink 1.6s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+.toast { position: fixed; left: 1rem; right: 1rem; bottom: calc(var(--safe-b) + 1rem); z-index: 30; margin: 0; padding: .8rem 1rem;
+  border-radius: 16px; background: var(--ink); color: #fff; font-weight: 600; text-align: center; box-shadow: var(--shadow); }
 .sheet-title { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; padding: 0 .4rem; }
 .sheet-title span { color: var(--muted); font-size: .9rem; }
 .sheet-actions { display: flex; align-items: center; gap: .5rem; }
@@ -95,6 +105,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sheet-actions .round.flat { color: var(--muted); }
 .card.photo .card-art { padding: 0; overflow: hidden; }
 .card.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card.photo .card-name { flex-direction: column; align-items: flex-start; gap: 0; }
 .card-name small { display: block; color: var(--muted); font-weight: 600; font-size: .8rem; }
 .bar-top { top: 0; padding-top: calc(var(--safe-t) + .8rem); }
 .dock { position: absolute; left: 50%; bottom: calc(var(--safe-b) + 1rem); transform: translateX(-50%);
@@ -141,3 +152,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .btn.google { display: flex; width: fit-content; margin: .4rem auto 1.5rem; text-decoration: none; }
 .blocked-note { position: fixed; left: 1rem; right: 1rem; bottom: calc(var(--safe-b) + 1rem); z-index: 30; margin: 0; padding: .8rem 1rem; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 600; text-align: center; box-shadow: var(--shadow); }
+
+/* Keine Browser-Gesten: kein Seiten-Zoom (Doppeltipp, zwei Finger), kein Markieren und kein Menü bei langem Drücken */
+html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+img, video, svg, a { -webkit-user-drag: none; }
